@@ -1,0 +1,9 @@
+// Wpisz tu swój Team ID z konta Apple Developer (Xcode → Settings → Accounts),
+// aby podpisać aplikację i zainstalować ją na iPhonie.
+TEAM_ID=
+
+PRODUCT_NAME=Biblos
+PRODUCT_BUNDLE_IDENTIFIER=pl.biblos.app
+
+CURRENT_PROJECT_VERSION=1
+MARKETING_VERSION=1.0
