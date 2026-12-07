@@ -48,6 +48,7 @@ import pl.biblos.app.ui.BiblosColors
 import pl.biblos.app.ui.BiblosScreen
 import pl.biblos.app.ui.CardBox
 import pl.biblos.app.ui.Tile
+import pl.biblos.app.ui.biblicalFont
 
 @Composable
 fun IntroMenuScreen(
@@ -58,7 +59,7 @@ fun IntroMenuScreen(
     onPractice: () -> Unit,
     onBack: () -> Unit,
 ) {
-    BiblosScreen(title = course.introTitle, onBack = onBack) {
+    BiblosScreen(title = course.header, subtitle = course.introTitle, onBack = onBack) {
         Column(
             modifier = Modifier.verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -121,7 +122,7 @@ private fun parseIntro(markdown: String): List<IntroBlock> {
 @Composable
 fun IntroTextScreen(course: Course, onBack: () -> Unit) {
     val blocks = remember(course.id) { parseIntro(course.introMarkdown) }
-    BiblosScreen(title = "Wprowadzenie", onBack = onBack) {
+    BiblosScreen(title = course.header, subtitle = "Wprowadzenie", onBack = onBack) {
         CardBox(Modifier.fillMaxWidth().weight(1f)) {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -198,13 +199,14 @@ private fun IntroBlockView(block: IntroBlock) {
 
 @Composable
 fun LetterCardsScreen(
+    header: String,
     title: String,
     letters: List<Letter>,
     onBack: () -> Unit,
 ) {
     var index by remember { mutableIntStateOf(0) }
     val letter = letters[index]
-    BiblosScreen(title = title, onBack = onBack) {
+    BiblosScreen(title = header, subtitle = title, onBack = onBack) {
         Text(
             "${index + 1} / ${letters.size}",
             modifier = Modifier.fillMaxWidth(),
@@ -224,7 +226,7 @@ fun LetterCardsScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Text(letter.glyph, fontSize = 72.sp, lineHeight = 96.sp, textAlign = TextAlign.Center, color = Color(0xFF1A1A1A))
+            Text(letter.glyph, fontFamily = biblicalFont(), fontSize = 80.sp, lineHeight = 100.sp, textAlign = TextAlign.Center, color = BiblosColors.Text)
             Spacer(Modifier.height(16.dp))
             Text(letter.name, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, color = BiblosColors.Primary)
             Spacer(Modifier.height(8.dp))
@@ -232,10 +234,10 @@ fun LetterCardsScreen(
         }
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ActionButton("← Poprzednia", BiblosColors.PrimaryLight, Modifier.weight(1f)) {
+            ActionButton("← Poprzednia", BiblosColors.Archive, Modifier.weight(1f)) {
                 index = (index - 1 + letters.size) % letters.size
             }
-            ActionButton("Następna →", BiblosColors.Primary, Modifier.weight(1f)) {
+            ActionButton("Następna →", BiblosColors.PrimaryLight, Modifier.weight(1f), brush = BiblosColors.PrimaryButtonGradient) {
                 index = (index + 1) % letters.size
             }
         }
@@ -272,7 +274,7 @@ fun PracticeScreen(course: Course, onBack: () -> Unit) {
         feedback = ok to if (ok) "✅ Brawo! Poprawnie!" else "❌ Błąd. Poprawnie: ${word.translit}"
     }
 
-    BiblosScreen(title = "Ćwiczenia transliteracji", onBack = onBack) {
+    BiblosScreen(title = course.header, subtitle = "Ćwiczenia", onBack = onBack) {
         Text(
             "Poprawne: $correctCount / ${minOf(index, words.size)}",
             modifier = Modifier.fillMaxWidth(),
@@ -301,9 +303,10 @@ fun PracticeScreen(course: Course, onBack: () -> Unit) {
                     words[index].text,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
                     textAlign = TextAlign.Center,
-                    fontSize = 52.sp,
-                    lineHeight = 64.sp,
-                    color = Color(0xFF1A1A1A),
+                    fontFamily = biblicalFont(),
+                    fontSize = 56.sp,
+                    lineHeight = 68.sp,
+                    color = BiblosColors.Text,
                 )
             }
             Spacer(Modifier.height(16.dp))

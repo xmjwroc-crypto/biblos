@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -41,6 +42,8 @@ import pl.biblos.app.ui.ActionButton
 import pl.biblos.app.ui.BiblosColors
 import pl.biblos.app.ui.BiblosScreen
 import pl.biblos.app.ui.CardBox
+import pl.biblos.app.ui.GradientProgressBar
+import pl.biblos.app.ui.biblicalFont
 
 private const val QUIZ_QUESTIONS = 10
 
@@ -85,7 +88,7 @@ fun QuizScreen(
         }
     }
 
-    BiblosScreen(title = "Quiz", onBack = onBack) {
+    BiblosScreen(title = session.course.header, subtitle = "Quiz", onBack = onBack) {
         if (finished) {
             Column(
                 modifier = Modifier.fillMaxSize(),
@@ -109,15 +112,15 @@ fun QuizScreen(
                 color = BiblosColors.Text.copy(alpha = 0.7f),
             )
             Spacer(Modifier.height(12.dp))
-            CardBox(Modifier.fillMaxWidth()) {
-                Text(
-                    question.word.text,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp),
-                    textAlign = TextAlign.Center,
-                    fontSize = if (question.word.text.length <= 14) 42.sp else 28.sp,
-                    lineHeight = 52.sp,
-                )
-            }
+            Text(
+                question.word.text,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                textAlign = TextAlign.Center,
+                fontFamily = biblicalFont(),
+                fontSize = if (question.word.text.length <= 14) 56.sp else 32.sp,
+                lineHeight = 66.sp,
+                color = BiblosColors.Text,
+            )
             Spacer(Modifier.height(16.dp))
             Column(
                 modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
@@ -127,19 +130,20 @@ fun QuizScreen(
                     val answered = selected != null
                     val isCorrect = option == question.word.polish
                     val background = when {
-                        answered && isCorrect -> BiblosColors.Success.copy(alpha = 0.18f)
-                        answered && option == selected -> BiblosColors.Danger.copy(alpha = 0.18f)
+                        answered && isCorrect -> BiblosColors.Success
+                        answered && option == selected -> BiblosColors.Danger
                         else -> Color.White
                     }
                     val borderColor = when {
-                        answered && isCorrect -> BiblosColors.Success
-                        answered && option == selected -> BiblosColors.Danger
-                        else -> Color(0xFFDDDDDD)
+                        answered && (isCorrect || option == selected) -> Color.Transparent
+                        else -> Color(0xFFE0F2FE)
                     }
-                    val shape = RoundedCornerShape(14.dp)
+                    val textColor = if (answered && (isCorrect || option == selected)) Color.White else BiblosColors.Text
+                    val shape = RoundedCornerShape(16.dp)
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .shadow(5.dp, shape)
                             .clip(shape)
                             .background(background)
                             .border(2.dp, borderColor, shape)
@@ -147,9 +151,9 @@ fun QuizScreen(
                                 selected = option
                                 if (isCorrect) correct += 1
                             }
-                            .padding(14.dp),
+                            .padding(16.dp),
                     ) {
-                        Text(option, fontSize = 16.sp, color = BiblosColors.Text)
+                        Text(option, fontSize = 17.sp, color = textColor, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                     }
                 }
             }
@@ -163,7 +167,7 @@ fun ArchiveScreen(
     onBack: () -> Unit,
 ) {
     val archive = session.progress.archive.sortedBy { it.text }
-    BiblosScreen(title = "Archiwum", onBack = onBack) {
+    BiblosScreen(title = session.course.header, subtitle = "Archiwum", onBack = onBack) {
         if (archive.isEmpty()) {
             Text(
                 "Brak słów w archiwum",
@@ -178,7 +182,7 @@ fun ArchiveScreen(
                     CardBox(Modifier.fillMaxWidth()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(word.text, fontSize = 24.sp, color = BiblosColors.Text)
+                                Text(word.text, fontSize = 30.sp, fontFamily = biblicalFont(), color = BiblosColors.Text)
                                 if (word.translit.isNotBlank()) {
                                     Text(word.translit, fontSize = 15.sp, color = BiblosColors.Text.copy(alpha = 0.6f))
                                 }
@@ -211,7 +215,7 @@ fun StatsScreen(
     val quizText = if (stats.quizTotal == 0) "Brak"
     else "${stats.quizCorrect} / ${stats.quizTotal} (${stats.quizCorrect * 100 / stats.quizTotal}%)"
 
-    BiblosScreen(title = "Statystyki", onBack = onBack) {
+    BiblosScreen(title = session.course.header, subtitle = "Statystyki", onBack = onBack) {
         Column(
             modifier = Modifier.verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -219,12 +223,7 @@ fun StatsScreen(
             CardBox(Modifier.fillMaxWidth()) {
                 Text("Postęp kursu: $percent%", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = BiblosColors.Primary)
                 Spacer(Modifier.height(10.dp))
-                LinearProgressIndicator(
-                    progress = { percent / 100f },
-                    modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)),
-                    color = BiblosColors.Success,
-                    trackColor = Color(0xFFE0E0E0),
-                )
+                GradientProgressBar(percent / 100f, Modifier.fillMaxWidth())
             }
             StatRow("Wszystkie słowa w podręczniku", totalWords.toString())
             StatRow("Ukończone lekcje", "${progress.completedLessons.size} / ${course.lessons.size}")
@@ -240,9 +239,20 @@ fun StatsScreen(
 @Composable
 private fun StatRow(label: String, value: String) {
     CardBox(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, modifier = Modifier.weight(1f), fontSize = 16.sp, color = BiblosColors.Text)
-            Text(value, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = BiblosColors.Primary)
-        }
+        Text(
+            value,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+            fontSize = 34.sp,
+            fontWeight = FontWeight.Bold,
+            color = BiblosColors.Accent,
+        )
+        Text(
+            label,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+            fontSize = 16.sp,
+            color = BiblosColors.Muted,
+        )
     }
 }

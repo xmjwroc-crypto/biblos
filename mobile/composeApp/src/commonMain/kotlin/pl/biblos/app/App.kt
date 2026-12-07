@@ -167,6 +167,7 @@ private fun CourseNavigation(
         )
 
         is Screen.Flashcards -> FlashcardScreen(
+            header = course.header,
             title = screen.title,
             words = screen.words,
             reviewMode = screen.review,
@@ -192,8 +193,8 @@ private fun CourseNavigation(
         )
 
         Screen.IntroText -> IntroTextScreen(course = course, onBack = pop)
-        Screen.Alphabet -> LetterCardsScreen("Nauka alfabetu", course.alphabet, onBack = pop)
-        Screen.Vowels -> LetterCardsScreen("Nauka samogłosek", course.vowels, onBack = pop)
+        Screen.Alphabet -> LetterCardsScreen(course.header, "Nauka alfabetu", course.alphabet, onBack = pop)
+        Screen.Vowels -> LetterCardsScreen(course.header, "Nauka samogłosek", course.vowels, onBack = pop)
         Screen.Practice -> PracticeScreen(course = course, onBack = pop)
         Screen.Quiz -> QuizScreen(session = session, onBack = pop)
         Screen.Archive -> ArchiveScreen(session = session, onBack = pop)

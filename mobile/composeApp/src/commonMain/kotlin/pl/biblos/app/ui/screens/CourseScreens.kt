@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -49,52 +50,46 @@ fun ModeScreen(
     val total = progress.review.size
     var message by remember { mutableStateOf<String?>(null) }
 
-    BiblosScreen(title = session.course.bookName, onBack = onBack) {
+    BiblosScreen(title = session.course.header, subtitle = session.course.bookName, onBack = onBack) {
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Tile("📚", "Nauka nowej lekcji", Modifier.fillMaxWidth(), onClick = onLearn)
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Tile(
-                    icon = "🔄",
-                    label = "Powtórka",
-                    subtitle = "dziś: $due (z $total)",
-                    highlighted = due > 0,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    if (due == 0) message = "Brak słów do powtórki dziś! Wróć jutro. 🎉" else onReview()
-                }
-                Tile(
-                    icon = "❓",
-                    label = "Quiz",
-                    subtitle = if (total < QUIZ_MIN_WORDS) "min. $QUIZ_MIN_WORDS słów" else "10 pytań",
-                    enabled = total >= QUIZ_MIN_WORDS,
-                    modifier = Modifier.weight(1f),
-                    onClick = onQuiz,
-                )
+            Tile(
+                icon = "🔄",
+                label = "Powtórka klasyczna",
+                subtitle = "dziś: $due (z $total)",
+                highlighted = due > 0,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                if (due == 0) message = "Brak słów do powtórki dziś! Wróć jutro. 🎉" else onReview()
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Tile(
-                    icon = "📦",
-                    label = "Archiwum",
-                    subtitle = "${progress.archive.size} słów",
-                    modifier = Modifier.weight(1f),
-                    onClick = onArchive,
-                )
-                Tile("📊", "Statystyki", Modifier.weight(1f), onClick = onStats)
-            }
+            Tile(
+                icon = "❓",
+                label = "Quiz",
+                subtitle = if (total < QUIZ_MIN_WORDS) "potrzeba min. $QUIZ_MIN_WORDS słów w powtórkach" else "10 pytań",
+                enabled = total >= QUIZ_MIN_WORDS,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onQuiz,
+            )
+            Tile(
+                icon = "📦",
+                label = "Archiwum",
+                subtitle = "${progress.archive.size} słów",
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onArchive,
+            )
+            Tile("📊", "Statystyki", Modifier.fillMaxWidth(), onClick = onStats)
             Spacer(Modifier.height(4.dp))
-            CardBox(Modifier.fillMaxWidth()) {
-                Text(
-                    "Słowa do powtórki dziś: $due ✨",
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                    fontSize = 17.sp,
-                    color = BiblosColors.Primary,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
+            Text(
+                "Słowa do powtórki dziś: $due ✨",
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                textAlign = TextAlign.Center,
+                fontSize = 20.sp,
+                color = BiblosColors.Primary,
+                fontWeight = FontWeight.SemiBold,
+            )
         }
     }
 
@@ -115,7 +110,7 @@ fun LessonListScreen(
     onBack: () -> Unit,
 ) {
     val completed = session.progress.completedLessons
-    BiblosScreen(title = "Nauka – ${session.course.title}", onBack = onBack) {
+    BiblosScreen(title = session.course.header, subtitle = "Wybierz lekcję", onBack = onBack) {
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 140.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
