@@ -39,6 +39,8 @@ data class Course(
     val id: String,
     val language: Language,
     val title: String,
+    /** Napis w nagłówku ekranów kursu (jak w wersji webowej). */
+    val header: String,
     val bookName: String,
     val lessons: List<Lesson>,
     val introTitle: String,

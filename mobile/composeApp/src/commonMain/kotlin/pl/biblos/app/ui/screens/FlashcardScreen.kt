@@ -8,13 +8,14 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,8 +34,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -44,14 +48,16 @@ import pl.biblos.app.data.Word
 import pl.biblos.app.ui.ActionButton
 import pl.biblos.app.ui.BiblosColors
 import pl.biblos.app.ui.BiblosScreen
+import pl.biblos.app.ui.biblicalFont
 
 /**
  * Fiszki w dwóch trybach:
- * - nauka lekcji: „Umiem” dodaje słówko do powtórek, „Nie umiem” przesuwa je na koniec,
+ * - nauka lekcji: „Umiem” dodaje słówko do powtórek, „Jeszcze nie umiem” przesuwa je na koniec,
  * - powtórka: „Umiem” / „Nie umiem” planuje kolejną powtórkę, „Do archiwum” usuwa z powtórek.
  */
 @Composable
 fun FlashcardScreen(
+    header: String,
     title: String,
     words: List<Word>,
     reviewMode: Boolean,
@@ -69,9 +75,11 @@ fun FlashcardScreen(
     // Licznik zmian karty – pozwala zresetować animację także wtedy, gdy indeks się nie zmienia.
     var cardVersion by remember(words) { mutableIntStateOf(0) }
     val rotation = remember { Animatable(0f) }
+    val font = biblicalFont()
 
     LaunchedEffect(revealed, cardVersion) {
-        if (revealed) rotation.animateTo(180f, tween(450)) else rotation.snapTo(0f)
+        if (revealed) rotation.animateTo(180f, tween(800, easing = BiblosColors.FlipEasing))
+        else rotation.snapTo(0f)
     }
 
     fun nextCard() {
@@ -80,158 +88,182 @@ fun FlashcardScreen(
         cardVersion += 1
     }
 
-    BiblosScreen(title = title, onBack = onBack) {
+    BiblosScreen(title = header, subtitle = title, onBack = onBack) {
         if (index >= queue.size) {
             FinishedContent(reviewMode = reviewMode, onFinished = onFinished)
         } else {
             val word = queue[index]
-            Text(
-                "${index + 1} / ${queue.size}",
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center,
-                color = BiblosColors.Text.copy(alpha = 0.7f),
-            )
-            Spacer(Modifier.height(10.dp))
-
-            val density = LocalDensity.current.density
-            val shape = RoundedCornerShape(22.dp)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .graphicsLayer {
-                        rotationY = rotation.value
-                        cameraDistance = 14f * density
-                    }
-                    .shadow(10.dp, shape)
-                    .clip(shape)
-                    .background(if (rotation.value <= 90f) Color.White else BiblosColors.CardBack)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                    ) { if (!revealed) revealed = true },
-                contentAlignment = Alignment.Center,
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                if (rotation.value <= 90f) {
-                    CardFront(word = word, language = language, onSpeak = { onSpeak(word) })
-                } else {
-                    Box(
-                        modifier = Modifier.fillMaxSize().graphicsLayer { rotationY = 180f },
-                        contentAlignment = Alignment.Center,
+                Text(
+                    "${index + 1} / ${queue.size}",
+                    color = BiblosColors.Muted,
+                    fontSize = 14.sp,
+                )
+                Spacer(Modifier.height(8.dp))
+
+                val density = LocalDensity.current.density
+                val shape = RoundedCornerShape(20.dp)
+                val showBack = rotation.value > 90f
+                Box(
+                    modifier = Modifier
+                        .widthIn(max = 420.dp)
+                        .fillMaxWidth()
+                        .height(300.dp)
+                        .graphicsLayer {
+                            rotationY = rotation.value
+                            cameraDistance = 16f * density
+                        }
+                        .shadow(14.dp, shape)
+                        .clip(shape)
+                        .background(if (showBack) BiblosColors.CardBackGradient else SolidColor(Color.White))
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) { if (!revealed) revealed = true },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (!showBack) {
+                        CardFront(word = word, language = language, font = font, onSpeak = { onSpeak(word) })
+                    } else {
+                        Box(
+                            modifier = Modifier.fillMaxSize().graphicsLayer { rotationY = 180f },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CardBack(word = word)
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(28.dp))
+
+                if (!revealed) {
+                    ActionButton(
+                        "SPRAWDŹ",
+                        BiblosColors.Primary,
+                        Modifier.widthIn(min = 220.dp),
+                        brush = BiblosColors.PrimaryButtonGradient,
+                        fontSize = 22,
+                    ) { revealed = true }
+                } else if (!reviewMode) {
+                    Column(
+                        modifier = Modifier.widthIn(max = 320.dp).fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        CardBack(word = word)
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            if (!revealed) {
-                ActionButton("Sprawdź", BiblosColors.Primary, Modifier.fillMaxWidth()) { revealed = true }
-            } else if (!reviewMode) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    ActionButton("Nie umiem", BiblosColors.Warning, Modifier.weight(1f)) {
-                        val current = queue.removeAt(index)
-                        queue.add(current)
-                        revealed = false
-                        cardVersion += 1
-                    }
-                    ActionButton("Umiem", BiblosColors.Success, Modifier.weight(1f)) {
-                        onLearnMastered(word)
-                        nextCard()
-                    }
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ActionButton("Nie umiem", BiblosColors.Warning, Modifier.weight(1f)) {
-                            onReviewAnswer(word, false)
+                        ActionButton("Umiem ✓", BiblosColors.Success, Modifier.fillMaxWidth()) {
+                            onLearnMastered(word)
                             nextCard()
                         }
-                        ActionButton("Umiem", BiblosColors.Success, Modifier.weight(1f)) {
+                        ActionButton("Jeszcze nie umiem", BiblosColors.Warning, Modifier.fillMaxWidth()) {
+                            val current = queue.removeAt(index)
+                            queue.add(current)
+                            revealed = false
+                            cardVersion += 1
+                        }
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier.widthIn(max = 320.dp).fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        ActionButton("Umiem ✓", BiblosColors.Success, Modifier.fillMaxWidth()) {
                             onReviewAnswer(word, true)
                             nextCard()
                         }
-                    }
-                    ActionButton("Do archiwum", BiblosColors.Archive, Modifier.fillMaxWidth()) {
-                        onArchive(word)
-                        nextCard()
+                        ActionButton("Nie umiem", BiblosColors.Warning, Modifier.fillMaxWidth()) {
+                            onReviewAnswer(word, false)
+                            nextCard()
+                        }
+                        ActionButton("Do archiwum", BiblosColors.Archive, Modifier.fillMaxWidth()) {
+                            onArchive(word)
+                            nextCard()
+                        }
                     }
                 }
             }
+            Spacer(Modifier.height(12.dp))
+            ActionButton("Zakończ sesję", BiblosColors.Back, Modifier.fillMaxWidth(), fontSize = 17, onClick = onBack)
         }
     }
 }
 
 @Composable
-private fun CardFront(word: Word, language: Language, onSpeak: () -> Unit) {
+private fun CardFront(word: Word, language: Language, font: FontFamily, onSpeak: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(12.dp)
-                .size(48.dp)
+                .padding(10.dp)
+                .size(52.dp)
                 .clip(CircleShape)
-                .background(BiblosColors.Primary.copy(alpha = 0.1f))
                 .clickable(onClick = onSpeak),
             contentAlignment = Alignment.Center,
         ) {
-            Text("🔊", fontSize = 22.sp)
+            Text("🔊", fontSize = 30.sp)
         }
         Column(
             modifier = Modifier
                 .align(Alignment.Center)
-                .padding(horizontal = 20.dp, vertical = 64.dp)
-                .verticalScroll(rememberScrollState()),
+                .padding(horizontal = 20.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val big = word.text.length <= 14
+            val short = word.text.length <= 12
             Text(
                 text = word.text,
+                fontFamily = font,
                 fontSize = when {
-                    language == Language.HEBREW && big -> 52.sp
-                    big -> 44.sp
-                    else -> 30.sp
+                    language == Language.HEBREW && short -> 64.sp
+                    short -> 54.sp
+                    word.text.length <= 24 -> 38.sp
+                    else -> 28.sp
                 },
-                lineHeight = if (big) 64.sp else 40.sp,
+                lineHeight = if (short) 76.sp else 44.sp,
                 textAlign = TextAlign.Center,
-                color = Color(0xFF1A1A1A),
+                color = BiblosColors.Slate,
             )
             if (word.translit.isNotBlank()) {
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(18.dp))
                 Text(
                     text = word.translit,
-                    fontSize = 22.sp,
+                    fontFamily = font,
+                    fontStyle = FontStyle.Italic,
+                    fontSize = if (word.translit.length <= 14) 40.sp else 28.sp,
+                    lineHeight = 46.sp,
                     textAlign = TextAlign.Center,
-                    color = BiblosColors.Text.copy(alpha = 0.75f),
+                    color = BiblosColors.Greek,
                 )
             }
-            Spacer(Modifier.height(18.dp))
-            Text("Stuknij, aby odwrócić", fontSize = 13.sp, color = BiblosColors.Text.copy(alpha = 0.45f))
         }
     }
 }
 
 @Composable
 private fun CardBack(word: Word) {
+    val length = word.polish.length
     Column(
         modifier = Modifier
-            .padding(20.dp)
+            .heightIn(max = 300.dp)
+            .padding(18.dp)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = word.text,
-            fontSize = 22.sp,
-            textAlign = TextAlign.Center,
-            color = BiblosColors.CardBackText.copy(alpha = 0.7f),
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(
             text = word.polish,
-            fontSize = if (word.polish.length < 60) 24.sp else 18.sp,
-            lineHeight = if (word.polish.length < 60) 32.sp else 26.sp,
-            fontWeight = FontWeight.Medium,
+            fontSize = when {
+                length < 30 -> 32.sp
+                length < 80 -> 24.sp
+                length < 180 -> 19.sp
+                else -> 16.sp
+            },
+            lineHeight = when {
+                length < 30 -> 40.sp
+                length < 80 -> 32.sp
+                length < 180 -> 26.sp
+                else -> 22.sp
+            },
+            fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             color = BiblosColors.CardBackText,
         )
@@ -245,23 +277,32 @@ private fun FinishedContent(reviewMode: Boolean, onFinished: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text("🎉", fontSize = 64.sp)
+        Text("🎉", fontSize = 72.sp)
         Spacer(Modifier.height(12.dp))
         Text(
             if (reviewMode) "Koniec powtórki!" else "Gratulacje!",
-            fontSize = 26.sp,
+            fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
             color = BiblosColors.Primary,
         )
         Spacer(Modifier.height(8.dp))
         Text(
             if (reviewMode) "Wszystkie zaplanowane na dziś słowa są powtórzone."
-            else "Lekcja ukończona. Słowa zostały dodane do powtórek i quizu ✨",
+            else "Lekcja ukończona",
             textAlign = TextAlign.Center,
-            fontSize = 17.sp,
-            color = BiblosColors.Success,
+            fontSize = 19.sp,
+            color = BiblosColors.Text,
         )
-        Spacer(Modifier.height(24.dp))
-        ActionButton("OK", BiblosColors.Success, Modifier.fillMaxWidth(0.6f), onClick = onFinished)
+        if (!reviewMode) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                "Słowa zostały dodane do powtórek i quizu ✨",
+                textAlign = TextAlign.Center,
+                fontSize = 17.sp,
+                color = BiblosColors.Success,
+            )
+        }
+        Spacer(Modifier.height(28.dp))
+        ActionButton("OK", BiblosColors.Success, Modifier.widthIn(min = 180.dp), onClick = onFinished)
     }
 }
