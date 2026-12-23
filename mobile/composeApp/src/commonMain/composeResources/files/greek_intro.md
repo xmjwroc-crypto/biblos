@@ -96,7 +96,7 @@
 
  Wyróżniamy: przydech łagodny (brak „h”) oraz przydech mocny (czytamy „h”). 
 
-> ἀνθρωπος anthrōpos – człowiek ⏎ ὁ λόγος ho logos – słowo 
+> ἄνθρωπος anthrōpos – człowiek ⏎ ὁ λόγος ho logos – słowo 
 
 ## Akcent
 
@@ -104,4 +104,4 @@
 
  Na etapie początkowym najważniejsze jest, aby: akcent czytać, ale nie analizować jeszcze reguł jego rozmieszczenia. 
 
-> λόγος lógos ⏎ ἀγαπή agapē
+> λόγος lógos ⏎ ἀγάπη agapē
