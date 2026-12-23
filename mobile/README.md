@@ -29,7 +29,7 @@ Jeśli Android Studio zaproponuje aktualizację Android Gradle Plugin albo Kotli
 ### iOS (wymagany Mac z Xcode 15 lub nowszym)
 
 1. Otwórz `iosApp/iosApp.xcodeproj` w Xcode.
-2. W `iosApp/Configuration/Config.xcconfig` wpisz swój `TEAM_ID`. Jest potrzebny tylko do instalacji na fizycznym iPhonie, w symulatorze aplikacja działa bez niego.
+2. Utwórz plik `iosApp/Configuration/Local.xcconfig` z wierszem `TEAM_ID=…` (plik jest w `.gitignore`). Jest potrzebny tylko do instalacji na fizycznym iPhonie, w symulatorze aplikacja działa bez niego.
 3. Uruchom schemat `iosApp`. Xcode sam wywoła Gradle (`embedAndSignAppleFrameworkForXcode`) i zbuduje framework Kotlina.
 
 Na iOS czytanie na głos wymaga zainstalowanego głosu greckiego lub hebrajskiego (Ustawienia → Dostępność → Treść mówiona → Głosy). Na Androidzie trzeba zainstalować dane głosowe w ustawieniach syntezatora mowy.

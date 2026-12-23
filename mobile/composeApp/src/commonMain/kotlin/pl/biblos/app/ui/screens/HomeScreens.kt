@@ -26,6 +26,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.time.TimeSource
 import pl.biblos.app.data.Language
+import pl.biblos.app.resources.Res
 import pl.biblos.app.ui.ActionButton
 import pl.biblos.app.ui.BiblosColors
 import pl.biblos.app.ui.OutlineButton
@@ -104,6 +106,7 @@ fun HomeScreen(
 ) {
     var resetStep by remember { mutableIntStateOf(0) }
     var showAbout by remember { mutableStateOf(false) }
+    var showLicenses by remember { mutableStateOf(false) }
     var resetDone by remember { mutableStateOf(false) }
     // Ukryte „O twórcy”: trzy szybkie stuknięcia w tytuł (jak w wersji webowej).
     val clock = remember { TimeSource.Monotonic }
@@ -146,6 +149,16 @@ fun HomeScreen(
                 .clickable { resetStep = 1 }
                 .padding(10.dp),
         )
+        Text(
+            "O aplikacji i licencje",
+            color = BiblosColors.MutedLight,
+            fontSize = 15.sp,
+            textDecoration = TextDecoration.Underline,
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable { showLicenses = true }
+                .padding(10.dp),
+        )
     }
 
     when (resetStep) {
@@ -177,6 +190,9 @@ fun HomeScreen(
             confirmButton = { TextButton(onClick = { resetDone = false }) { Text("OK") } },
         )
     }
+    if (showLicenses) {
+        LicensesDialog(onClose = { showLicenses = false })
+    }
     if (showAbout) {
         AlertDialog(
             onDismissRequest = { showAbout = false },
@@ -206,6 +222,38 @@ fun HomeScreen(
             confirmButton = { TextButton(onClick = { showAbout = false }) { Text("Zamknij") } },
         )
     }
+}
+
+/** Podręczniki, na których oparto kursy, oraz pełne licencje czcionek (wymóg SIL OFL). */
+@Composable
+private fun LicensesDialog(onClose: () -> Unit) {
+    var fontLicenses by remember { mutableStateOf("") }
+    LaunchedEffect(Unit) {
+        fontLicenses = listOf("files/licenses/OFL-Cardo.txt", "files/licenses/OFL-CinzelDecorative.txt")
+            .map { Res.readBytes(it).decodeToString().trim() }
+            .joinToString("\n\n———\n\n")
+    }
+    AlertDialog(
+        onDismissRequest = onClose,
+        containerColor = Color.White,
+        title = { Text("O aplikacji") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(
+                    "Autor: ks. Marcin Krzysztof Januszkiewicz, PWT Wrocław\n\n" +
+                        "Układ lekcji według podręczników:\n" +
+                        "A. Piwowar, Język grecki Nowego Testamentu\n" +
+                        "T. Lambdin, Wprowadzenie do hebrajskiego biblijnego\n\n" +
+                        "Aplikacja nie zbiera żadnych danych. Postępy w nauce są zapisane tylko na tym urządzeniu.\n\n" +
+                        "Czcionki Cardo i Cinzel Decorative: SIL Open Font License 1.1.",
+                    fontSize = 15.sp,
+                )
+                Spacer(Modifier.height(16.dp))
+                Text(fontLicenses, fontSize = 11.sp, color = BiblosColors.Muted)
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text("Zamknij") } },
+    )
 }
 
 @Composable

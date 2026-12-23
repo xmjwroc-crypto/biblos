@@ -10,6 +10,7 @@
 		3CE9CE024BECA2AC04C166F4 /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 878474EE137D71C487090E38 /* iOSApp.swift */; };
 		0A3B18086B49F8036B53AE47 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBBE8855C4D4C4D8100780F8 /* ContentView.swift */; };
 		D0317420F376B6D550DD3011 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9C951E0F6049D00803F4AB93 /* Assets.xcassets */; };
+		E1B5A0C4D2F34A6B8C7D9E02 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E1B5A0C4D2F34A6B8C7D9E01 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -19,6 +20,7 @@
 		D14966BAD053A2EC0C5E0FFE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		2814B947DADFEE82C73040D3 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 		1A0ED3ACC309CD312DF64ED5 /* Biblos.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Biblos.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E1B5A0C4D2F34A6B8C7D9E01 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -56,6 +58,7 @@
 				FBBE8855C4D4C4D8100780F8 /* ContentView.swift */,
 				9C951E0F6049D00803F4AB93 /* Assets.xcassets */,
 				D14966BAD053A2EC0C5E0FFE /* Info.plist */,
+				E1B5A0C4D2F34A6B8C7D9E01 /* PrivacyInfo.xcprivacy */,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
@@ -129,6 +132,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D0317420F376B6D550DD3011 /* Assets.xcassets in Resources */,
+				E1B5A0C4D2F34A6B8C7D9E02 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
