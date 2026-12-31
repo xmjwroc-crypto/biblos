@@ -68,7 +68,7 @@ fun ModeScreen(
             Tile(
                 icon = "❓",
                 label = "Quiz",
-                subtitle = if (total < QUIZ_MIN_WORDS) "potrzeba min. $QUIZ_MIN_WORDS słów w powtórkach" else "10 pytań",
+                subtitle = if (total < QUIZ_MIN_WORDS) "potrzeba min. $QUIZ_MIN_WORDS słów w powtórkach" else "test, pamięć, łączenie par",
                 enabled = total >= QUIZ_MIN_WORDS,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = onQuiz,

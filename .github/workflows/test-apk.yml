@@ -1,0 +1,37 @@
+name: Testowy APK
+
+# Buduje APK do testów na telefonie („Biblos TEST”) z gałęzi test/...
+on:
+  push:
+    branches: ["test/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      # Ten sam klucz testowy w kolejnych buildach, żeby nowy APK instalował się na poprzednim.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
+      - name: Budowanie
+        working-directory: mobile
+        run: ./gradlew :composeApp:assembleDebug --stacktrace
+      - name: Nazwa pliku
+        run: cp mobile/composeApp/build/outputs/apk/debug/*.apk biblos-test.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: biblos-test-apk
+          path: biblos-test.apk
+          if-no-files-found: error

@@ -67,6 +67,11 @@ android {
         }
     }
     buildTypes {
+        getByName("debug") {
+            // Osobna aplikacja „Biblos TEST”: instaluje się obok wersji ze sklepu i nie rusza jej postępów.
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+        }
         getByName("release") {
             // R8: usuwa nieużywany kod i zaciemnia go (wymóg Google Play dot. optymalizacji DEX)
             isMinifyEnabled = true
