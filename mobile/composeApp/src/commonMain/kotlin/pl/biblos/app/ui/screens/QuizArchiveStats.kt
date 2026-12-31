@@ -88,7 +88,7 @@ fun QuizScreen(
         }
     }
 
-    BiblosScreen(title = session.course.header, subtitle = "Quiz", onBack = onBack) {
+    BiblosScreen(title = session.course.header, subtitle = "Test wyboru", onBack = onBack) {
         if (finished) {
             Column(
                 modifier = Modifier.fillMaxSize(),

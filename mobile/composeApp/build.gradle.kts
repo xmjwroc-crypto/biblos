@@ -58,8 +58,8 @@ android {
         applicationId = "com.wroc.biblos"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 18
-        versionName = "4.1"
+        versionCode = 19
+        versionName = "4.2"
     }
     packaging {
         resources {
@@ -67,6 +67,11 @@ android {
         }
     }
     buildTypes {
+        getByName("debug") {
+            // Osobna aplikacja „Biblos TEST”: instaluje się obok wersji ze sklepu i nie rusza jej postępów.
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+        }
         getByName("release") {
             // R8: usuwa nieużywany kod i zaciemnia go (wymóg Google Play dot. optymalizacji DEX)
             isMinifyEnabled = true

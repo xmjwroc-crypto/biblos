@@ -28,8 +28,11 @@ import pl.biblos.app.ui.screens.IntroTextScreen
 import pl.biblos.app.ui.screens.LanguageScreen
 import pl.biblos.app.ui.screens.LessonListScreen
 import pl.biblos.app.ui.screens.LetterCardsScreen
+import pl.biblos.app.ui.screens.MatchingScreen
+import pl.biblos.app.ui.screens.MemoryScreen
 import pl.biblos.app.ui.screens.ModeScreen
 import pl.biblos.app.ui.screens.PracticeScreen
+import pl.biblos.app.ui.screens.QuizMenuScreen
 import pl.biblos.app.ui.screens.QuizScreen
 import pl.biblos.app.ui.screens.StatsScreen
 
@@ -50,7 +53,10 @@ sealed interface Screen {
         val review: Boolean,
         val lessonName: String?,
     ) : Screen
+    data object QuizMenu : Screen
     data object Quiz : Screen
+    data object Memory : Screen
+    data object Matching : Screen
     data object Archive : Screen
     data object Stats : Screen
 }
@@ -151,7 +157,7 @@ private fun CourseNavigation(
                 session.startReviewSession()
                 push(Screen.Flashcards("Powtórka – ${due.size} słów", due, review = true, lessonName = null))
             },
-            onQuiz = { push(Screen.Quiz) },
+            onQuiz = { push(Screen.QuizMenu) },
             onArchive = { push(Screen.Archive) },
             onStats = { push(Screen.Stats) },
             onBack = pop,
@@ -196,6 +202,15 @@ private fun CourseNavigation(
         Screen.Alphabet -> LetterCardsScreen(course.header, "Nauka alfabetu", course.alphabet, onBack = pop)
         Screen.Vowels -> LetterCardsScreen(course.header, "Nauka samogłosek", course.vowels, onBack = pop)
         Screen.Practice -> PracticeScreen(course = course, onBack = pop)
+        Screen.QuizMenu -> QuizMenuScreen(
+            session = session,
+            onTest = { push(Screen.Quiz) },
+            onMemory = { push(Screen.Memory) },
+            onMatching = { push(Screen.Matching) },
+            onBack = pop,
+        )
+        Screen.Memory -> MemoryScreen(session = session, onBack = pop)
+        Screen.Matching -> MatchingScreen(session = session, onBack = pop)
         Screen.Quiz -> QuizScreen(session = session, onBack = pop)
         Screen.Archive -> ArchiveScreen(session = session, onBack = pop)
         Screen.Stats -> StatsScreen(session = session, onBack = pop)

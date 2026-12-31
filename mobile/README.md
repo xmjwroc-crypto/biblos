@@ -7,7 +7,7 @@ Wersja aplikacji Biblos w Kotlinie: Compose Multiplatform, jeden wspólny kod dl
 - **Dwa kursy:** język hebrajski (T. Lambdin, 55 lekcji, 736 słówek) i język grecki NT (A. Piwowar, 58 lekcji, 1385 słówek).
 - **Nauka lekcji (fiszki):** odwracane karty z transliteracją i czytaniem na głos. „Umiem” dodaje słówko do powtórek, „Nie umiem” przesuwa je na koniec lekcji.
 - **Powtórki** według algorytmu SM-2 (jak w wersji webowej), z przenoszeniem słówek do archiwum i przywracaniem ich z archiwum.
-- **Quiz:** 10 pytań z czterema odpowiedziami do wyboru. Dostępny, gdy w powtórkach jest co najmniej 10 słów.
+- **Quiz:** trzy gry na słówkach z powtórek: test wyboru (10 pytań z czterema odpowiedziami), pamięć (szukanie par zakrytych kart, 4 lub 6 par) i łączenie par (dwie kolumny). Dostępny, gdy w powtórkach jest co najmniej 10 słów.
 - **Statystyki:** postęp kursu, ukończone lekcje, sesje powtórek, wyniki quizów i dni aktywności.
 - **Wprowadzenie:** tekst o fonetyce, karty alfabetu (w hebrajskim także samogłoski) i ćwiczenia transliteracji.
 - **Wymowa:** zamiast plików MP3 aplikacja używa systemowego syntezatora mowy (grecki `el-GR`, hebrajski `he-IL`).

@@ -7,7 +7,7 @@ PRODUCT_NAME=Biblos
 PRODUCT_BUNDLE_IDENTIFIER=com.wroc.biblos
 
 // Wersja taka sama jak versionName na Androidzie; numer buildu rośnie przy każdej wysyłce do TestFlight.
-MARKETING_VERSION=4.1
+MARKETING_VERSION=4.2
 CURRENT_PROJECT_VERSION=1
 
 #include? "Local.xcconfig"
